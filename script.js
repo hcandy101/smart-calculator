@@ -1,5 +1,6 @@
 const display = document.querySelector("#display");
 const message = document.querySelector("#message");
+const historyList = document.querySelector("#history-list");
 
 // Calculator state:
 // a is the first number, b is the second number, and operation is +, -, *, or /.
@@ -7,6 +8,7 @@ let a = "";
 let b = "";
 let operation = "";
 let resultShown = false;
+let history = [];
 
 const calculationErrors = {
   DIVIDE_BY_ZERO: "DIVIDE_BY_ZERO"
@@ -46,6 +48,25 @@ function currentExpression() {
 function render(error = "") {
   display.value = currentExpression();
   message.textContent = error;
+}
+
+function renderHistory() {
+  const fragment = document.createDocumentFragment();
+
+  history.forEach((entry) => {
+    const li = document.createElement("li");
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.textContent = `${entry.a} ${entry.operation} ${entry.b} = ${entry.result}`;
+    button.dataset.historyResult = entry.result;
+
+    li.appendChild(button);
+    fragment.appendChild(li);
+  });
+
+  historyList.innerHTML = "";
+  historyList.appendChild(fragment);
 }
 
 // ---------- Input validation ----------
@@ -112,8 +133,13 @@ function setOperation(value) {
   }
 
   if (operation && b && b !== "-") {
-    calculate();
-    a = display.value;
+    const calculated = calculate();
+
+    if (!calculated) {
+      return;
+    }
+
+    a = String(history[history.length - 1].result);
     b = "";
   }
 
@@ -126,7 +152,7 @@ function calculate() {
   // Both numbers must be complete before equals can produce a result.
   if (!a || a === "-" || !operation || !b || b === "-") {
     render("Enter two complete numbers and an operation first.");
-    return;
+    return false;
   }
 
   const left = Number(a);
@@ -135,20 +161,48 @@ function calculate() {
 
   if (result.error) {
     render(calculationErrorMessages[result.error]);
-    return;
+    return false;
+  }
+
+  history.push({
+    a: left,
+    operation,
+    b: right,
+    result: result.value
+  });
+
+  if (history.length > 10) {
+    history.shift();
   }
 
   a = String(result.value);
   b = "";
   operation = "";
   resultShown = true;
+  renderHistory();
   render();
+  return true;
 }
 
 function clearCalculator() {
   a = "";
   b = "";
   operation = "";
+  resultShown = false;
+  render();
+}
+
+function useHistoryResult(value) {
+  const target = activeVariable();
+
+  if (target === "a") {
+    a = value;
+    b = "";
+    operation = "";
+  } else {
+    b = value;
+  }
+
   resultShown = false;
   render();
 }
@@ -171,6 +225,16 @@ document.querySelector(".keypad").addEventListener("click", (event) => {
   } else if (button.dataset.action === "clear") {
     clearCalculator();
   }
+});
+
+historyList.addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-history-result]");
+
+  if (!button) {
+    return;
+  }
+
+  useHistoryResult(button.dataset.historyResult);
 });
 
 document.addEventListener("keydown", (event) => {
@@ -226,4 +290,5 @@ display.addEventListener("paste", (event) => {
   render("Use the number, operation, and equals keys one at a time.");
 });
 
+renderHistory();
 render();

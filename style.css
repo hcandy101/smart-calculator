@@ -87,3 +87,40 @@ button[data-action="clear"] {
   color: #b23b3b;
   font-size: 0.92rem;
 }
+
+/* Calculation history */
+.history-panel {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid #d8dee8;
+}
+
+.history-panel h2 {
+  margin: 0 0 10px;
+  color: #526071;
+  font-size: 0.95rem;
+}
+
+.history-list {
+  min-height: 38px;
+  max-height: 230px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+}
+
+.history-list li + li {
+  margin-top: 8px;
+}
+
+.history-list button {
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 10px;
+  background: #f8fafc;
+  color: #172033;
+  font-size: 0.95rem;
+  font-weight: 400;
+  text-align: right;
+}
